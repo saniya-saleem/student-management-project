@@ -1,0 +1,36 @@
+{% extends "admin_sidebar.html" %}
+{% block title %}View Student{% endblock %}
+
+{% block content %}
+<div class="p-8">
+    
+    <div class="bg-white p-8 rounded-2xl shadow-lg max-w-xl mx-auto">
+
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">Student Details</h2>
+
+        <div class="space-y-4 text-gray-700">
+
+            <p><strong>Name:</strong> {{ student.username }}</p>
+            <p><strong>Email:</strong> {{ student.email }}</p>
+            <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+            <p><strong>Department:</strong> {{ student.department }}</p>
+            <p><strong>Joined:</strong> {{ student.date_joined }}</p>
+
+        </div>
+
+        <div class="mt-6 flex gap-3">
+            <a href="{% url 'edit_student' student.id %}" 
+               class="px-4 py-2 bg-indigo-600 text-white rounded-xl">
+               Edit
+            </a>
+
+            <a href="{% url 'student' %}" 
+               class="px-4 py-2 bg-gray-300 rounded-xl">
+               Back
+            </a>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

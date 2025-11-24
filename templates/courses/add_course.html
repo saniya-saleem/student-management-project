@@ -1,0 +1,169 @@
+{% extends "admin_sidebar.html" %}
+{% load static %}
+
+{% block title %}Add Course | Admin{% endblock %}
+
+{% block content %}
+<style>
+    .form-card {
+        transition: all 0.3s ease;
+    }
+    
+    .header-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .btn-save-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+    }
+    
+    .btn-save-gradient:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        transform: translateY(-2px);
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+    
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-white p-3 rounded shadow-sm">
+            <li class="breadcrumb-item">
+                <a href="{% url 'course_list' %}" class="text-decoration-none">
+                    📚 Courses
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Add New Course</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8 col-xl-6">
+            
+            <!-- Form Card -->
+            <div class="card form-card shadow-sm border-0">
+                
+                <!-- Card Header with Gradient -->
+                <div class="card-header header-gradient border-0 text-white p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="display-6 me-3">➕</div>
+                        <div>
+                            <h3 class="fw-bold mb-1">Add New Course</h3>
+                            <p class="mb-0 opacity-75">Create a new course by filling out the form below</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body p-4">
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Display Form Errors -->
+                        {% if form.errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <h6 class="alert-heading fw-bold mb-2">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>Please correct the following errors:
+                            </h6>
+                            <ul class="mb-0 ps-3">
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ field.label }}: {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endif %}
+
+                        <!-- Course Name Field -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-dark mb-2">
+                                <span class="text-danger">*</span> Course Name
+                            </label>
+                            <input type="text" 
+                                   name="{{ form.name.name }}" 
+                                   class="form-control form-control-lg {% if form.name.errors %}is-invalid{% endif %}" 
+                                   placeholder="e.g., Introduction to Python Programming"
+                                   value="{{ form.name.value|default:'' }}"
+                                   required>
+                            <div class="form-text">Enter a clear and descriptive name for your course</div>
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.name.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description Field -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold text-dark mb-2">
+                                <span class="text-danger">*</span> Description
+                            </label>
+                            <textarea name="{{ form.description.name }}" 
+                                      class="form-control {% if form.description.errors %}is-invalid{% endif %}" 
+                                      rows="6" 
+                                      placeholder="Provide a detailed description of the course content, objectives, and what students will learn..."
+                                      required>{{ form.description.value|default:'' }}</textarea>
+                            <div class="form-text">Describe what students will learn and the course objectives</div>
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Divider -->
+                        <hr class="my-4">
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-3 justify-content-end">
+                            <a href="{% url 'course_list' %}" class="btn btn-light btn-lg px-4 border">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-save-gradient text-white btn-lg px-5 shadow">
+                                <i class="bi bi-check-circle me-2"></i>Save Course
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer bg-light border-0 p-3">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Fields marked with <span class="text-danger">*</span> are required
+                    </small>
+                </div>
+
+            </div>
+
+            <!-- Help Card -->
+            <div class="card border-0 shadow-sm mt-4 bg-light">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3">💡 Tips for Creating a Great Course</h6>
+                    <ul class="mb-0 text-muted small">
+                        <li class="mb-2">Use a clear and concise course name that describes what students will learn</li>
+                        <li class="mb-2">Write a detailed description that outlines course objectives and learning outcomes</li>
+                        <li class="mb-2">Include prerequisites if any are required for the course</li>
+                        <li>Make sure the description is engaging and informative</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

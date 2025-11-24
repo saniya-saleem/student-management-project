@@ -1,0 +1,532 @@
+{% extends "student_panel/student_sidebar.html" %}
+{% load custom_filters %}
+{% block title %}My Courses{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --primary-dark: #7c3aed;
+        --primary-light: #a78bfa;
+        --accent: #10b981;
+        --accent-dark: #059669;
+        --surface: #ffffff;
+        --background: #f8fafc;
+        --border: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #64748b;
+        --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: var(--background);
+    }
+
+    .my-courses-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2.5rem 2rem;
+        background: var(--background);
+        min-height: 100vh;
+    }
+
+    .page-header {
+        margin-bottom: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .header-left h2 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin: 0 0 0.5rem 0;
+        letter-spacing: -0.025em;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .header-subtitle {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .course-stats {
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        padding: 1rem 1.75rem;
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        color: white;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        margin-top: 0.25rem;
+    }
+
+    .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        gap: 2.5rem;
+    }
+
+    .course-card {
+        background: var(--surface);
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    .course-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .course-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--primary-light);
+    }
+
+    .course-card:hover::before {
+        opacity: 1;
+    }
+
+    .course-image-wrapper {
+        position: relative;
+        width: 100%;
+        height: 240px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .course-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .course-card:hover .course-image {
+        transform: scale(1.1) rotate(1deg);
+    }
+
+    .image-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .course-card:hover .image-overlay {
+        opacity: 1;
+    }
+
+    .enrolled-badge {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: var(--accent);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 24px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        animation: badge-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes badge-pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .enrolled-badge svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .course-content {
+        padding: 2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .course-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 1rem 0;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .course-description {
+        color: var(--text-secondary);
+        font-size: 1rem;
+        line-height: 1.7;
+        margin: 0 0 1.5rem 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .course-media-section {
+        margin: 1.5rem 0;
+        padding: 1.5rem;
+        background: var(--background);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+    }
+
+    .media-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .media-label svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .embed-video, .embed-pdf {
+        width: 100%;
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        margin-bottom: 1rem;
+        transition: border-color 0.3s ease;
+    }
+
+    .embed-video:hover, .embed-pdf:hover {
+        border-color: var(--primary-light);
+    }
+
+    .embed-video {
+        aspect-ratio: 16/9;
+        height: auto;
+    }
+
+    .embed-pdf {
+        height: 300px;
+    }
+
+    .course-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: auto;
+        padding-top: 1rem;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 0.875rem 1.5rem;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+        transform: translateX(-100%);
+        transition: transform 0.6s ease;
+    }
+
+    .btn:hover::before {
+        transform: translateX(100%);
+    }
+
+    .btn svg {
+        width: 20px;
+        height: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    .btn:hover svg {
+        transform: translateY(-2px);
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 6rem 2rem;
+        color: var(--text-secondary);
+        grid-column: 1/-1;
+        background: var(--surface);
+        border-radius: 24px;
+        border: 2px dashed var(--border);
+    }
+
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 2rem;
+        padding: 2rem;
+        background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .empty-state-icon svg {
+        width: 64px;
+        height: 64px;
+        color: white;
+    }
+
+    .empty-state h3 {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        font-size: 1.1rem;
+        margin-bottom: 2.5rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .empty-state .btn {
+        max-width: 300px;
+        margin: 0 auto;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+    }
+
+    .empty-state .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
+    }
+
+    @media (max-width: 1024px) {
+        .courses-grid {
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .my-courses-wrapper {
+            padding: 1.5rem 1rem;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header-left h2 {
+            font-size: 2rem;
+        }
+
+        .course-stats {
+            width: 100%;
+        }
+
+        .stat-card {
+            flex: 1;
+            text-align: center;
+        }
+
+        .courses-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .course-actions {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container-fluid my-courses-wrapper">
+    <div class="page-header">
+        <div class="header-left">
+            <h2>My Learning Journey</h2>
+            <p class="header-subtitle">Continue your educational adventure</p>
+        </div>
+        {% if enrollments %}
+        <div class="course-stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ enrollments|length }}</div>
+                <div class="stat-label">Active Course{{ enrollments|length|pluralize }}</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="courses-grid">
+        {% for item in enrollments %}
+        <div class="course-card">
+            <div class="course-image-wrapper">
+                {% if item.course.image %}
+                <img src="{{ item.course.image.url }}" alt="{{ item.course.name }}" class="course-image">
+                {% else %}
+                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 80px; height: 80px; color: rgba(255,255,255,0.9);">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                {% endif %}
+                
+                <div class="image-overlay"></div>
+                
+                <div class="enrolled-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Enrolled
+                </div>
+            </div>
+            
+            <div class="course-content">
+                <h5 class="course-title">{{ item.course.name }}</h5>
+                <p class="course-description">{{ item.course.description|truncatechars:150 }}</p>
+
+                <!-- Video Section -->
+                {% if item.course.video_url %}
+                <div class="course-media-section">
+                    <div class="media-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Course Video
+                    </div>
+                    {% if "watch?v=" in item.course.video_url %}
+                    <iframe class="embed-video" src="{{ item.course.embed_url }}" frameborder="0" allowfullscreen></iframe>
+                    {% else %}
+                    <iframe class="embed-video" src="{{ item.course.video_url }}" frameborder="0" allowfullscreen></iframe>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- PDF Section -->
+                {% if item.course.pdf_file %}
+                <div class="course-media-section">
+                    <div class="media-label">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                        Course Materials
+                    </div>
+                    <embed class="embed-pdf" src="{{ item.course.pdf_file.url }}" type="application/pdf">
+                    <div class="course-actions" style="padding-top: 0; margin-top: 0;">
+                        <a href="{{ item.course.pdf_file.url }}" class="btn btn-danger" download>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Download PDF
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <h3>Start Your Learning Journey</h3>
+            <p>You haven't enrolled in any courses yet. Explore our catalog and find the perfect course to begin your educational adventure!</p>
+            <a href="{% url 'student_courses' %}" class="btn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                Browse Courses
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

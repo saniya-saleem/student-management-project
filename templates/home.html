@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Home | Student Portal{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+        background: #f5f6f8;
+        padding: 80px 20px;
+        border-radius: 12px;
+    }
+
+    .feature-card {
+        border-radius: 12px;
+        transition: 0.3s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+</style>
+
+<!-- HERO SECTION -->
+<div class="hero text-center mb-5">
+    <h1 class="fw-bold">Welcome to the Student Portal</h1>
+    <p class="text-muted mt-3" style="font-size: 18px;">
+        Manage your academics, profile, and dashboard with a modern and simple student management system.
+    </p>
+    <div class="mt-4">
+        <a href="{% url 'login' %}" class="btn btn-dark btn-lg px-4">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-outline-dark btn-lg px-4 ms-2">Register</a>
+    </div>
+</div>
+
+<!-- FEATURES SECTION -->
+<div class="container mb-5">
+    <div class="row text-center">
+        <div class="col-12 mb-4">
+            <h2 class="fw-bold">Features</h2>
+            <p class="text-muted">Everything you need in one place</p>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 bg-white shadow-sm feature-card">
+                <a href="#"class= "btn btn-dark btn-lg px-4">Student Profiles</a>
+                <p class="text-muted mt-2">View and manage your personal and academic details easily.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 bg-white shadow-sm feature-card">
+                <a href="#" class= "btn btn-dark btn-lg px-4">Attendance Tracking</a>
+                <p class="text-muted mt-2">Monitor attendance and stay updated with class schedules.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="p-4 bg-white shadow-sm feature-card">
+                <a href="#" class= "btn btn-dark btn-lg px-4">Marks & Results</a>
+                <p class="text-muted mt-2">Check your exam results and academic performance.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

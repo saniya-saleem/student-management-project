@@ -1,0 +1,189 @@
+{% extends "admin_sidebar.html" %}
+{% block title %}student list | Student Portal{% endblock %}
+
+{% block content %}
+<div class="p-8">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">Students</h1>
+            <p class="text-gray-500 mt-1">Manage all registered students</p>
+        </div>
+
+        <a href="{% url 'add_student' %}" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl shadow">
+        + Add Student
+        </a>
+
+    </div>
+
+    <!-- Stats Section -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        
+        <!-- Card 1 -->
+        <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Total Students</p>
+                    <h2 class="text-2xl font-bold text-gray-800 mt-1">{{ total_students }}</h2>
+                </div>
+                <div class="p-3 bg-indigo-100 text-indigo-700 rounded-xl">
+                    <svg class="w-7 h-7" fill="currentColor">
+                        <path d="M9 6a3 3 0 11-6 0..." />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Department Wise</p>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1">
+                        AI/ML: {{ ai_ml_count }} |
+                        Python: {{ python_count }} |
+                        JS: {{ js_count }} |
+                        Dotnet: {{ dotnet_count }}
+                    </h2>
+                </div>
+                <div class="p-3 bg-blue-100 text-blue-700 rounded-xl">
+                    <svg class="w-7 h-7" fill="currentColor">
+                        <path d="M9 6a3 3 0 11-6 0..." />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white p-6 rounded-2xl shadow hover:shadow-lg transition">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm">Status</p>
+                    <h2 class="text-xl font-bold text-gray-800 mt-1">
+                    Active: {{ active_count }} | Inactive: {{ inactive_count }}
+                </h2>
+                </div>
+                <div class="p-3 bg-pink-100 text-pink-700 rounded-xl">
+                    <svg class="w-7 h-7" fill="currentColor">
+                        <path d="M9 6a3 3 0 11-6 0..." />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Search + Filter -->
+     <div class="flex flex-wrap items-center justify-between mb-4">
+    <form method="GET" class="flex w-full md:w-1/3 mb-3 md:mb-0">
+        <input 
+            type="text" 
+            name="search"
+            value="{{ search }}"
+            placeholder="Search student..."
+            class="w-full px-4 py-2.5 border rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-500"
+        >
+    </form>
+
+    <form method="GET">
+    <select 
+        name="department"
+        onchange="this.form.submit()"
+        class="px-4 py-2.5 border rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-500"
+    >
+        <option value="All Departments" {% if department == 'All Departments' %}selected{% endif %}>All Departments</option>
+
+        <option value="AI/ML" {% if department == 'AI/ML' %}selected{% endif %}>AI/ML</option>
+
+        <option value="Python" {% if department == 'Python' %}selected{% endif %}>Python</option>
+
+        <option value="Javascript" {% if department == 'Javascript' %}selected{% endif %}>Javascript</option>
+
+        <option value="Dotnet" {% if department == 'Dotnet' %}selected{% endif %}>Dotnet</option>
+    </select>
+   </form>
+
+</div>
+   
+ 
+    <!-- Table -->
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-gray-50">
+                <tr class="text-gray-600 text-sm">
+                    <th class="py-4 px-6">Student</th>
+                    <th class="py-4 px-6">Roll No</th>
+                    <th class="py-4 px-6">Department</th>
+                    <th class="py-4 px-6">Email</th>
+                    <th class="py-4 px-6 text-center">Action</th>
+                </tr>
+            </thead>
+        <tbody class="text-gray-700">
+
+        {% for s in students %}
+        <tr class="hover:bg-gray-50 transition border-b">
+            <td class="py-4 px-6 font-medium">
+                <div class="flex items-center gap-3">
+                    <img src="https://i.pravatar.cc/40?img={{ forloop.counter }}" class="w-10 h-10 rounded-full">
+                    <span>{{ s.username }}</span>
+                </div>
+            </td>
+
+            <td class="py-4 px-6">{{ s.roll_number }}</td>
+            <td class="py-4 px-6">{{ s.department }}</td>
+            <td class="py-4 px-6">{{ s.email }}</td>
+
+            <td class="py-4 px-6 text-center space-x-2">
+                <a href="{% url 'view_student' s.id %}" class="px-3 py-1.5 bg-gray-200 rounded-lg hover:bg-gray-300">View</a>
+                <a href="{% url 'edit_student' s.id %}" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500">Edit</a>
+                <a href="{% url 'delete_student' s.id %}" class="px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-500">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center py-6 text-gray-500">No students found.</td>
+        </tr>
+        {% endfor %}
+
+        </tbody>
+
+        </table>
+            <!-- Pagination -->
+    <div class="flex justify-center my-6">
+        <nav class="flex items-center space-x-2">
+
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search }}&department={{ department }}"
+                class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                    Previous
+                </a>
+            {% endif %}
+
+            <!-- Page numbers -->
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="px-4 py-2 bg-indigo-600 text-white rounded-lg">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}&search={{ search }}&department={{ department }}"
+                    class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                        {{ num }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search }}&department={{ department }}"
+                class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                    Next
+                </a>
+            {% endif %}
+
+        </nav>
+    </div>
+
+    </div>
+
+</div>
+
+{% endblock content %}
